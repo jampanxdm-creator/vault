@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jampan Vault - Archive Cluster</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+    background: #030712; color: #e2e8f0;
+    font-family: system-ui, -apple-system, sans-serif;
+    overflow: hidden; min-height: 100vh;
+}
+canvas { position: fixed; inset: 0; z-index: 0; opacity: 0.15; pointer-events: none; }
+
+/* HAMBURGER TRIGGER */
+#menuBtn {
+    position: fixed; left: 20px; top: 20px; z-index: 40;
+    font-size: 24px; cursor: pointer; background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.1); width: 45px; height: 45px;
+    display: flex; align-items: center; justify-content: center; border-radius: 12px;
+    backdrop-filter: blur(10px); transition: .3s;
+}
+#menuBtn:hover { border-color: #C50337; box-shadow: 0 0 15px rgba(197, 3, 55, 0.4); }
+
+/* SLIDING NAVIGATION MENU */
+#menu {
+    position: fixed; left: -260px; top: 0; width: 250px; height: 100%;
+    background: rgba(2, 28, 79, 0.6); backdrop-filter: blur(25px);
+    border-right: 1px solid rgba(255,255,255,0.08);
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); z-index: 50; padding: 90px 20px;
+    box-shadow: 10px 0 30px rgba(0,0,0,0.5);
+}
+#menu.open { transform: translateX(260px); }
+#overlay { display: none; position: fixed; inset: 0; z-index: 35; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); }
+
+.menu-title { font-size: 0.75rem; color: #64748b; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; padding-left: 5px;}
+.item {
+    padding: 12px 15px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.05);
+    margin: 8px 0; cursor: pointer; font-size: 0.9rem; font-weight: 600; color: #94a3b8;
+    background: rgba(255,255,255,0.02); transition: all 0.3s;
+}
+.item:hover, .item.active-nav {
+    border-color: #C50337; color: white; background: rgba(197, 3, 55, 0.15);
+    box-shadow: 0 0 15px rgba(197, 3, 55, 0.1);
+}
+
+/* PREMIUM SMOOTH SLIDING PAGES CONTROLLER */
+.page {
+    position: absolute; inset: 0; padding: 90px 25px 40px 25px; overflow-y: auto;
+    transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease;
+    opacity: 0; transform: translateX(50px); z-index: 5; pointer-events: none;
+}
+.page.active { opacity: 1; transform: translateX(0); z-index: 10; pointer-events: auto; }
+
+/* GLASSMORPHISM CARD DESIGN */
+.card {
+    background: linear-gradient(135deg, rgba(2, 28, 79, 0.15) 0%, rgba(255, 255, 255, 0.02) 100%);
+    backdrop-filter: blur(15px); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 16px;
+    padding: 20px; margin: 15px 0; transition: all 0.3s;
+}
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 15px; }
+
+.vault-header { margin-bottom: 1.5rem; }
+.vault-header h1 {
+    font-size: 2.2rem; font-weight: 900; letter-spacing: 3px;
+    background: linear-gradient(to right, #ffffff, #C50337);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.vault-header p { font-size: 0.75rem; color: #64748b; letter-spacing: 1px; }
+
+.badge { font-size: 0.65rem; font-weight: 900; padding: 4px 8px; border-radius: 5px; text-transform: uppercase; }
+.badge-apk { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+.badge-media { background: rgba(59, 130, 246, 0.15); color: #60a5fa; }
+.badge-zip { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+
+.btn-main {
+    background: linear-gradient(135deg, #021C4F, #C50337); border: none; color: white;
+    padding: 10px 22px; border-radius: 10px; cursor: pointer; font-weight: bold; font-size: 0.85rem;
+    transition: 0.2s;
+}
+.btn-main:hover { transform: scale(1.02); box-shadow: 0 0 15px rgba(197, 3, 55, 0.4); }
+
+.drop-zone {
+    border: 2px dashed rgba(255,255,255,0.15); border-radius: 12px; padding: 40px 20px;
+    text-align: center; cursor: pointer; background: rgba(255,255,255,0.01);
+}
+.drop-zone.drag-over { border-color: #C50337; background: rgba(197, 3, 55, 0.08); }
+
+.orb {
+    width: 130px; height: 130px; border-radius: 50%; margin: 20px auto;
+    background: linear-gradient(135deg, #021C4F, #C50337);
+    box-shadow: 0 0 40px rgba(197, 3, 55, 0.6); animation: pulse 2.5s infinite ease-in-out;
+    display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 2.5rem;
+}
+@keyframes pulse { 0%, 100% { transform: scale(1); opacity: 0.9; } 50% { transform: scale(1.08); opacity: 1; } }
+
+.eq { display: flex; gap: 5px; justify-content: center; height: 30px; margin-top: 15px; }
+.eq span { width: 4px; background: #C50337; border-radius: 2px; animation: eq 0.8s infinite alternate; }
+.eq span:nth-child(2) { animation-delay: .15s; background: #021C4F; }
+@keyframes eq { from { height: 8px } to { height: 30px } }
+
+.flex-space { display: flex; justify-content: space-between; align-items: center; }
+.hidden-box { display: none !important; }
+.spinner {
+    width: 30px; height: 30px; border: 3px solid #C50337; border-top-color: transparent;
+    border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 10px auto;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.ip-chip { background: rgba(197, 3, 55, 0.1); border: 1px solid rgba(197, 3, 55, 0.3); padding: 5px 12px; border-radius: 50px; font-family: monospace; font-size: 0.8rem; color: #fca5a5; position: fixed; right: 20px; top: 20px; z-index: 40;}
+#logout-btn { background: rgba(197, 3, 55, 0.2); border: 1px solid #C50337; color: white; padding: 6px 12px; border-radius: 8px; font-size: 0.8rem; cursor: pointer; transition: 0.3s; }
+#logout-btn:hover { background: #C50337; }
+</style>
+</head>
+<body>
+
+<canvas id="c"></canvas>
+<div id="menuBtn">☰</div>
+<div id="overlay"></div>
+
+<div class="ip-chip flex-space" style="gap:15px;">
+    <span id="user-ip">IP: Connecting...</span>
+    <button id="logout-btn">LOGOUT</button>
+</div>
+
+<div id="menu">
+    <div class="menu-title">Storage Assets</div>
+    <div class="item active-nav" data-page="0">📂 Ma-file Yote</div>
+    <div class="item" data-page="1">🤖 Applications (APK)</div>
+    <div class="item" data-page="2">🎵 Multimedia Hub</div>
+    
+    <div class="menu-title" style="margin-top: 20px;">System Engine</div>
+    <div class="item" data-page="3">⚡ Upload & Delete</div>
+    <div class="item" data-page="4">📈 Graph Dashboard</div>
+</div>
+
+<section class="page active">
+    <div class="vault-header">
+        <h1>JAMPAN ARCHIVE</h1>
+        <p>Mkusanyiko mzima wa maktaba yako ya siri</p>
+    </div>
+    <div class="grid" id="grid-all-files"></div>
+</section>
+
+<section class="page">
+    <div class="vault-header">
+        <h1>APPLICATION CELL</h1>
+        <p>Ma-file yote ya ziada ya mifumo ya Android (.apk)</p>
+    </div>
+    <div class="grid" id="grid-apk-files"></div>
+</section>
+
+<section class="page">
+    <div class="vault-header">
+        <h1>MULTIMEDIA PROXY</h1>
+        <p>Nyimbo, video, na sauti zote zilizopo Telegram</p>
+    </div>
+    <div class="grid" id="grid-media-files"></div>
+</section>
+
+<section class="page">
+    <div class="vault-header">
+        <h1>OPERATIONS COMPLEX</h1>
+        <p>Dhibiti kuingiza mizigo au kusafisha database yako</p>
+    </div>
+    <div class="card">
+        <h3 style="margin-bottom: 10px;">Pachika faili jipya (Telegram Backend)</h3>
+        <div class="drop-zone" id="upload-drop-zone">
+            <div id="drop-zone-prose">
+                <p style="font-weight: bold; margin-bottom: 5px;">Buruta na utupe faili hapa</p>
+                <button class="btn-main" style="margin-top: 10px;">Browse File</button>
+                <input type="file" id="hidden-file-input" hidden>
+            </div>
+            <div class="hidden-box" id="upload-spinner-box">
+                <div class="spinner"></div>
+                <p style="font-size: 0.85rem; color: #94a3b8;">Inapakia file kiusalama...</p>
+            </div>
+        </div>
+    </div>
+    <div class="card flex-space" style="border-left: 4px solid #C50337;">
+        <div>
+            <h3>Security Overwrite: Delete Mode</h3>
+            <p style="font-size: 0.85rem; color: #64748b; margin-top: 3px;">Ikiwashwa, ukibonyeza faili lolote litafutika badala ya kudownload.</p>
+        </div>
+        <button class="btn-main" id="delete-toggle-btn" style="background: rgba(255,255,255,0.05); border: 1px solid #C50337; color: #fca5a5; width: auto;">OFF</button>
+    </div>
+</section>
+
+<section class="page">
+    <div class="vault-header">
+        <h1>DIAGNOSTICS PANEL</h1>
+        <p>Uchambuzi wa graphs na mienendo ya seva yako</p>
+    </div>
+    <div class="grid">
+        <div class="card" style="text-align: center;">
+            <h3>Infinity Space Status</h3>
+            <div class="orb">∞</div>
+            <p style="color: #64748b; font-size: 0.85rem;">UNLIMITED TELEGRAM POOL</p>
+            <p id="total-bytes-txt" style="font-size: 0.85rem; font-family: monospace; margin-top: 15px;">Umetumia: 0.00 MB</p>
+        </div>
+        <div class="card">
+            <h3>Server Telemetry</h3>
+            <div class="eq"><span></span><span></span><span></span><span></span></div>
+            <div style="margin-top: 20px; font-family: monospace; font-size: 0.85rem; line-height: 1.8; color: #a7f3d0;">
+                • Core Cluster: ACTIVE<br>
+                • CPU Engine: <span id="telemetry-cpu">24</span>%<br>
+                • Memory Node: <span id="telemetry-ram">41</span>%
+            </div>
+        </div>
+    </div>
+</section>
+
+<script src="app.js"></script>
+</body>
+</html>
