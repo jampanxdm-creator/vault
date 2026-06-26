@@ -2,114 +2,160 @@
 <html lang="sw">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Jampan Vault - Archive Cluster</title>
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body {
     background: #030712; color: #e2e8f0;
     font-family: system-ui, -apple-system, sans-serif;
-    overflow: hidden; min-height: 100vh;
+    overflow-x: hidden; min-height: 100vh;
 }
 canvas { position: fixed; inset: 0; z-index: 0; opacity: 0.15; pointer-events: none; }
 
 /* HAMBURGER TRIGGER */
 #menuBtn {
-    position: fixed; left: 20px; top: 20px; z-index: 40;
-    font-size: 24px; cursor: pointer; background: rgba(255,255,255,0.03);
-    border: 1px solid rgba(255,255,255,0.1); width: 45px; height: 45px;
+    position: fixed; left: 15px; top: 15px; z-index: 40;
+    font-size: 22px; cursor: pointer; background: rgba(2, 28, 79, 0.4);
+    border: 1px solid rgba(197, 3, 55, 0.4); width: 44px; height: 44px;
     display: flex; align-items: center; justify-content: center; border-radius: 12px;
-    backdrop-filter: blur(10px); transition: .3s;
+    backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); transition: .3s;
+    user-select: none; box-shadow: 0 4px 12px rgba(0,0,0,0.4);
 }
-#menuBtn:hover { border-color: #C50337; box-shadow: 0 0 15px rgba(197, 3, 55, 0.4); }
+#menuBtn:hover { border-color: #C50337; box-shadow: 0 0 15px rgba(197, 3, 55, 0.5); }
 
 /* SLIDING NAVIGATION MENU */
 #menu {
-    position: fixed; left: -260px; top: 0; width: 250px; height: 100%;
-    background: rgba(2, 28, 79, 0.6); backdrop-filter: blur(25px);
-    border-right: 1px solid rgba(255,255,255,0.08);
-    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); z-index: 50; padding: 90px 20px;
-    box-shadow: 10px 0 30px rgba(0,0,0,0.5);
+    position: fixed; left: -280px; top: 0; width: 270px; height: 100%;
+    background: rgba(2, 28, 79, 0.85); backdrop-filter: blur(30px);
+    -webkit-backdrop-filter: blur(30px); border-right: 1px solid rgba(255,255,255,0.08);
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); z-index: 50; padding: 85px 20px;
+    box-shadow: 10px 0 30px rgba(0,0,0,0.7);
 }
-#menu.open { transform: translateX(260px); }
-#overlay { display: none; position: fixed; inset: 0; z-index: 35; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); }
+#menu.open { transform: translateX(280px); }
+#overlay { display: none; position: fixed; inset: 0; z-index: 35; background: rgba(0,0,0,0.7); backdrop-filter: blur(6px); }
 
 .menu-title { font-size: 0.75rem; color: #64748b; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; padding-left: 5px;}
-.item {
-    padding: 12px 15px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.05);
-    margin: 8px 0; cursor: pointer; font-size: 0.9rem; font-weight: 600; color: #94a3b8;
+
+/* NAVIGATION ITEMS (Maboresho ya Class ili app.js isome) */
+.menu-item {
+    padding: 14px 16px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.05);
+    margin: 10px 0; cursor: pointer; font-size: 0.95rem; font-weight: 600; color: #94a3b8;
     background: rgba(255,255,255,0.02); transition: all 0.3s;
 }
-.item:hover, .item.active-nav {
-    border-color: #C50337; color: white; background: rgba(197, 3, 55, 0.15);
-    box-shadow: 0 0 15px rgba(197, 3, 55, 0.1);
+.menu-item:hover, .menu-item.active-nav {
+    border-color: #C50337; color: white; background: rgba(197, 3, 55, 0.2);
+    box-shadow: 0 0 15px rgba(197, 3, 55, 0.2);
 }
 
 /* PREMIUM SMOOTH SLIDING PAGES CONTROLLER */
 .page {
-    position: absolute; inset: 0; padding: 90px 25px 40px 25px; overflow-y: auto;
+    position: absolute; inset: 0; padding: 85px 20px 40px 20px; overflow-y: auto;
     transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease;
-    opacity: 0; transform: translateX(50px); z-index: 5; pointer-events: none;
+    opacity: 0; transform: translateX(30px); z-index: 5; pointer-events: none;
 }
 .page.active { opacity: 1; transform: translateX(0); z-index: 10; pointer-events: auto; }
 
 /* GLASSMORPHISM CARD DESIGN */
 .card {
-    background: linear-gradient(135deg, rgba(2, 28, 79, 0.15) 0%, rgba(255, 255, 255, 0.02) 100%);
-    backdrop-filter: blur(15px); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 16px;
+    background: linear-gradient(135deg, rgba(2, 28, 79, 0.25) 0%, rgba(255, 255, 255, 0.03) 100%);
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 18px;
     padding: 20px; margin: 15px 0; transition: all 0.3s;
+    word-wrap: break-word; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
 }
-.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 15px; }
+.card:hover { border-color: rgba(197, 3, 55, 0.4); }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; width: 100%; }
 
 .vault-header { margin-bottom: 1.5rem; }
 .vault-header h1 {
-    font-size: 2.2rem; font-weight: 900; letter-spacing: 3px;
+    font-size: 2.2rem; font-weight: 900; letter-spacing: 2px;
     background: linear-gradient(to right, #ffffff, #C50337);
     -webkit-background-clip: text; -webkit-text-fill-color: transparent;
 }
-.vault-header p { font-size: 0.75rem; color: #64748b; letter-spacing: 1px; }
+.vault-header p { font-size: 0.8rem; color: #64748b; letter-spacing: 0.5px; margin-top: 4px; }
 
-.badge { font-size: 0.65rem; font-weight: 900; padding: 4px 8px; border-radius: 5px; text-transform: uppercase; }
+/* FILE CHIPS BADGES */
+.badge { font-size: 0.65rem; font-weight: 900; padding: 5px 9px; border-radius: 6px; text-transform: uppercase; display: inline-block; }
 .badge-apk { background: rgba(16, 185, 129, 0.15); color: #34d399; }
 .badge-media { background: rgba(59, 130, 246, 0.15); color: #60a5fa; }
 .badge-zip { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
 
 .btn-main {
     background: linear-gradient(135deg, #021C4F, #C50337); border: none; color: white;
-    padding: 10px 22px; border-radius: 10px; cursor: pointer; font-weight: bold; font-size: 0.85rem;
+    padding: 12px 24px; border-radius: 12px; cursor: pointer; font-weight: bold; font-size: 0.9rem;
     transition: 0.2s;
 }
-.btn-main:hover { transform: scale(1.02); box-shadow: 0 0 15px rgba(197, 3, 55, 0.4); }
+.btn-main:hover { transform: scale(1.02); box-shadow: 0 0 15px rgba(197, 3, 55, 0.5); }
 
 .drop-zone {
-    border: 2px dashed rgba(255,255,255,0.15); border-radius: 12px; padding: 40px 20px;
-    text-align: center; cursor: pointer; background: rgba(255,255,255,0.01);
+    border: 2px dashed rgba(197, 3, 55, 0.3); border-radius: 14px; padding: 45px 20px;
+    text-align: center; cursor: pointer; background: rgba(255,255,255,0.01); transition: 0.3s;
 }
 .drop-zone.drag-over { border-color: #C50337; background: rgba(197, 3, 55, 0.08); }
 
 .orb {
-    width: 130px; height: 130px; border-radius: 50%; margin: 20px auto;
+    width: 120px; height: 120px; border-radius: 50%; margin: 20px auto;
     background: linear-gradient(135deg, #021C4F, #C50337);
     box-shadow: 0 0 40px rgba(197, 3, 55, 0.6); animation: pulse 2.5s infinite ease-in-out;
     display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 2.5rem;
 }
-@keyframes pulse { 0%, 100% { transform: scale(1); opacity: 0.9; } 50% { transform: scale(1.08); opacity: 1; } }
+@keyframes pulse { 0%, 100% { transform: scale(1); opacity: 0.9; } 50% { transform: scale(1.06); opacity: 1; } }
 
-.eq { display: flex; gap: 5px; justify-content: center; height: 30px; margin-top: 15px; }
+.eq { display: flex; gap: 5px; justify-content: center; height: 35px; margin-top: 15px; }
 .eq span { width: 4px; background: #C50337; border-radius: 2px; animation: eq 0.8s infinite alternate; }
 .eq span:nth-child(2) { animation-delay: .15s; background: #021C4F; }
-@keyframes eq { from { height: 8px } to { height: 30px } }
+.eq span:nth-child(3) { animation-delay: .3s; }
+.eq span:nth-child(4) { animation-delay: .45s; background: #021C4F; }
+@keyframes eq { from { height: 8px } to { height: 35px } }
 
 .flex-space { display: flex; justify-content: space-between; align-items: center; }
 .hidden-box { display: none !important; }
 .spinner {
-    width: 30px; height: 30px; border: 3px solid #C50337; border-top-color: transparent;
+    width: 32px; height: 32px; border: 3px solid #C50337; border-top-color: transparent;
     border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 10px auto;
 }
 @keyframes spin { to { transform: rotate(360deg); } }
-.ip-chip { background: rgba(197, 3, 55, 0.1); border: 1px solid rgba(197, 3, 55, 0.3); padding: 5px 12px; border-radius: 50px; font-family: monospace; font-size: 0.8rem; color: #fca5a5; position: fixed; right: 20px; top: 20px; z-index: 40;}
-#logout-btn { background: rgba(197, 3, 55, 0.2); border: 1px solid #C50337; color: white; padding: 6px 12px; border-radius: 8px; font-size: 0.8rem; cursor: pointer; transition: 0.3s; }
+
+/* CHIP YA IP */
+.ip-chip {
+    background: rgba(2, 28, 79, 0.5); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(197, 3, 55, 0.4); padding: 6px 14px; border-radius: 50px;
+    font-family: monospace; font-size: 0.8rem; color: #fca5a5; position: fixed; right: 15px; top: 15px; z-index: 40;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+}
+#logout-btn { background: rgba(197, 3, 55, 0.2); border: 1px solid #C50337; color: white; padding: 5px 12px; border-radius: 8px; font-size: 0.75rem; cursor: pointer; transition: 0.3s; margin-left: 10px; font-weight: bold; }
 #logout-btn:hover { background: #C50337; }
+
+/* INTERNAL CARD LAYOUT */
+.file-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.file-name { font-weight: bold; font-size: 1rem; margin-bottom: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.file-info { font-size: 0.8rem; color: #64748b; margin-bottom: 15px; }
+.file-actions { display: flex; justify-content: space-between; align-items: center; }
+
+/* 📱 MOBILE SCREEN OPTIMIZATION CRITICAL OVERRIDES */
+@media (max-width: 600px) {
+    body { padding: 0; margin: 0; }
+    .page { padding: 85px 12px 40px 12px; width: 100%; }
+    .vault-header h1 { font-size: 1.8rem; letter-spacing: 1px; }
+    .vault-header p { font-size: 0.75rem; }
+    
+    .grid { 
+        grid-template-columns: 1fr !important;
+        width: 100% !important;
+        gap: 14px;
+    }
+    
+    .card { padding: 16px; margin: 8px 0; border-radius: 14px; width: 100%; }
+    .file-name { font-size: 0.95rem; }
+    
+    .ip-chip { font-size: 0.7rem; right: 12px; top: 22px; padding: 4px 10px; height: 32px; display: flex; align-items: center; }
+    #logout-btn { padding: 4px 8px; font-size: 0.7rem; margin-left: 6px; }
+    #menuBtn { left: 12px; top: 16px; width: 44px; height: 44px; font-size: 20px; }
+    
+    .drop-zone { padding: 30px 15px; }
+}
 </style>
 </head>
 <body>
@@ -118,20 +164,20 @@ canvas { position: fixed; inset: 0; z-index: 0; opacity: 0.15; pointer-events: n
 <div id="menuBtn">☰</div>
 <div id="overlay"></div>
 
-<div class="ip-chip flex-space" style="gap:15px;">
+<div class="ip-chip flex-space">
     <span id="user-ip">IP: Connecting...</span>
     <button id="logout-btn">LOGOUT</button>
 </div>
 
 <div id="menu">
     <div class="menu-title">Storage Assets</div>
-    <div class="item active-nav" data-page="0">📂 Ma-file Yote</div>
-    <div class="item" data-page="1">🤖 Applications (APK)</div>
-    <div class="item" data-page="2">🎵 Multimedia Hub</div>
+    <div class="menu-item active-nav" data-page="0">📂 Ma-file Yote</div>
+    <div class="menu-item" data-page="1">🤖 Applications (APK)</div>
+    <div class="menu-item" data-page="2">🎵 Multimedia Hub</div>
     
     <div class="menu-title" style="margin-top: 20px;">System Engine</div>
-    <div class="item" data-page="3">⚡ Upload & Delete</div>
-    <div class="item" data-page="4">📈 Graph Dashboard</div>
+    <div class="menu-item" data-page="3">⚡ Upload & Delete</div>
+    <div class="menu-item" data-page="4">📈 Graph Dashboard</div>
 </div>
 
 <section class="page active">
@@ -145,7 +191,7 @@ canvas { position: fixed; inset: 0; z-index: 0; opacity: 0.15; pointer-events: n
 <section class="page">
     <div class="vault-header">
         <h1>APPLICATION CELL</h1>
-        <p>Ma-file yote ya ziada ya mifumo ya Android (.apk)</p>
+        <p>Ma-file yote ya mifumo ya Android (.apk)</p>
     </div>
     <div class="grid" id="grid-apk-files"></div>
 </section>
@@ -153,7 +199,7 @@ canvas { position: fixed; inset: 0; z-index: 0; opacity: 0.15; pointer-events: n
 <section class="page">
     <div class="vault-header">
         <h1>MULTIMEDIA PROXY</h1>
-        <p>Nyimbo, video, na sauti zote zilizopo Telegram</p>
+        <p>Nyimbo, video, na sauti zilizopo kwenye seva</p>
     </div>
     <div class="grid" id="grid-media-files"></div>
 </section>
@@ -164,42 +210,42 @@ canvas { position: fixed; inset: 0; z-index: 0; opacity: 0.15; pointer-events: n
         <p>Dhibiti kuingiza mizigo au kusafisha database yako</p>
     </div>
     <div class="card">
-        <h3 style="margin-bottom: 10px;">Pachika faili jipya (Telegram Backend)</h3>
+        <h3 style="margin-bottom: 12px; font-size: 1.05rem;">Pachika faili jipya (Telegram Backend)</h3>
         <div class="drop-zone" id="upload-drop-zone">
             <div id="drop-zone-prose">
-                <p style="font-weight: bold; margin-bottom: 5px;">Buruta na utupe faili hapa</p>
-                <button class="btn-main" style="margin-top: 10px;">Browse File</button>
+                <p style="font-weight: bold; margin-bottom: 5px; font-size: 0.95rem;">Buruta au gusa hapa</p>
+                <button class="btn-main" style="margin-top: 10px; padding: 10px 20px; font-size: 0.8rem;">Browse File</button>
                 <input type="file" id="hidden-file-input" hidden>
             </div>
             <div class="hidden-box" id="upload-spinner-box">
                 <div class="spinner"></div>
-                <p style="font-size: 0.85rem; color: #94a3b8;">Inapakia file kiusalama...</p>
+                <p style="font-size: 0.85rem; color: #94a3b8;">Inapakia file...</p>
             </div>
         </div>
     </div>
-    <div class="card flex-space" style="border-left: 4px solid #C50337;">
+    <div class="card flex-space" style="border-left: 4px solid #C50337; gap: 10px;">
         <div>
-            <h3>Security Overwrite: Delete Mode</h3>
-            <p style="font-size: 0.85rem; color: #64748b; margin-top: 3px;">Ikiwashwa, ukibonyeza faili lolote litafutika badala ya kudownload.</p>
+            <h3 style="font-size: 1rem;">Delete Mode</h3>
+            <p style="font-size: 0.75rem; color: #64748b; margin-top: 3px;">Ikiwashwa, ukigusa file litafutika seva.</p>
         </div>
-        <button class="btn-main" id="delete-toggle-btn" style="background: rgba(255,255,255,0.05); border: 1px solid #C50337; color: #fca5a5; width: auto;">OFF</button>
+        <button class="btn-main" id="delete-toggle-btn" style="background: rgba(255,255,255,0.05); border: 1px solid #C50337; color: #fca5a5; width: auto; padding: 10px 18px;">OFF</button>
     </div>
 </section>
 
 <section class="page">
     <div class="vault-header">
         <h1>DIAGNOSTICS PANEL</h1>
-        <p>Uchambuzi wa graphs na mienendo ya seva yako</p>
+        <p>Uchambuzi wa mienendo ya seva yako ya siri</p>
     </div>
     <div class="grid">
         <div class="card" style="text-align: center;">
-            <h3>Infinity Space Status</h3>
+            <h3 style="font-size: 1.05rem;">Infinity Space Status</h3>
             <div class="orb">∞</div>
             <p style="color: #64748b; font-size: 0.85rem;">UNLIMITED TELEGRAM POOL</p>
             <p id="total-bytes-txt" style="font-size: 0.85rem; font-family: monospace; margin-top: 15px;">Umetumia: 0.00 MB</p>
         </div>
         <div class="card">
-            <h3>Server Telemetry</h3>
+            <h3 style="font-size: 1.05rem;">Server Telemetry</h3>
             <div class="eq"><span></span><span></span><span></span><span></span></div>
             <div style="margin-top: 20px; font-family: monospace; font-size: 0.85rem; line-height: 1.8; color: #a7f3d0;">
                 • Core Cluster: ACTIVE<br>
